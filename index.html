@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Month-End Close — Financial Statements Checklist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #f2efe6;
+    --paper-line: #cfc7b1;
+    --ink: #1e2b25;
+    --ink-soft: #55625a;
+    --ledger: #2f5d47;
+    --ledger-deep: #1c3b2c;
+    --stamp: #9c3b2e;
+    --gold: #a9782f;
+    --card: #fbfaf5;
+    --tab-w: 230px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--ledger-deep);
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  .wrap{
+    display:flex;
+    max-width:1300px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--paper);
+    box-shadow: 0 0 60px rgba(0,0,0,.4);
+  }
+
+  /* ---- Binder tabs rail ---- */
+  .rail{
+    width: var(--tab-w);
+    flex-shrink:0;
+    background: var(--ledger-deep);
+    padding: 32px 0 32px 0;
+    position: sticky;
+    top:0;
+    align-self:flex-start;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .rail-head{
+    padding: 0 22px 22px 22px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+    margin-bottom:10px;
+  }
+  .rail-head .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    color: #b9c9bd;
+    text-transform:uppercase;
+  }
+  .rail-head h1{
+    font-family:'Source Serif 4', serif;
+    font-size:22px;
+    line-height:1.25;
+    color:#f2efe6;
+    margin:8px 0 0 0;
+    font-weight:600;
+  }
+  .tab{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:14px 22px;
+    color:#d8e0d9;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14.5px;
+    font-weight:500;
+    border-left:3px solid transparent;
+    position:relative;
+    transition:.15s ease;
+  }
+  .tab:hover{ background: rgba(255,255,255,.05); }
+  .tab.active{
+    background: var(--paper);
+    color: var(--ledger-deep);
+    border-left:3px solid var(--stamp);
+  }
+  .tab .idx{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color: var(--gold);
+    width:20px;
+  }
+  .tab.active .idx{ color:var(--stamp); }
+  .tab .count{
+    margin-left:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#93a396;
+  }
+  .tab.active .count{ color:var(--ink-soft); }
+  .tab .stamp-ok{
+    margin-left:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.08em;
+    color: var(--ledger);
+    border:1px solid var(--ledger);
+    border-radius:2px;
+    padding:1px 5px;
+    transform:rotate(-4deg);
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .tab.done .stamp-ok{ opacity:1; }
+  .tab.done .count{ display:none; }
+
+  /* ---- Main ledger paper ---- */
+  main{
+    flex:1;
+    padding: 40px 56px 80px 56px;
+    position:relative;
+  }
+  main::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0;
+    width:100%;
+    background-image: repeating-linear-gradient(
+      to bottom, transparent 0 41px, var(--paper-line) 41px 42px
+    );
+    opacity:.35;
+    pointer-events:none;
+    z-index:0;
+    margin-top:170px;
+  }
+  main > *{ position:relative; z-index:1; }
+
+  .top-block{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom:18px;
+    margin-bottom:34px;
+  }
+  .top-block .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color: var(--stamp);
+  }
+  .top-block h2{
+    font-family:'Source Serif 4', serif;
+    font-size:38px;
+    margin:6px 0 4px 0;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .top-block p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:14.5px;
+    max-width:560px;
+  }
+  .progress-badge{
+    text-align:right;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .progress-badge .big{
+    font-size:34px;
+    color: var(--ledger);
+    font-weight:600;
+    line-height:1;
+  }
+  .progress-badge .lbl{
+    font-size:10.5px;
+    letter-spacing:.1em;
+    color: var(--ink-soft);
+    text-transform:uppercase;
+  }
+
+  section.panel{ display:none; }
+  section.panel.active{ display:block; animation: fade .35s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  .group{
+    margin-bottom:30px;
+  }
+  .group h3{
+    font-family:'Source Serif 4', serif;
+    font-size:19px;
+    color: var(--ledger-deep);
+    margin:0 0 4px 0;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .group h3 .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color: var(--gold);
+    border:1px solid var(--gold);
+    padding:1px 6px;
+    border-radius:2px;
+    letter-spacing:.05em;
+  }
+  .group .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 14px 0;
+    max-width:640px;
+  }
+
+  ul.check{ list-style:none; margin:0; padding:0; }
+  ul.check li{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    padding:9px 0;
+    border-bottom:1px solid rgba(30,43,37,.09);
+  }
+  ul.check li:last-child{ border-bottom:none; }
+  .box{
+    flex-shrink:0;
+    width:17px; height:17px;
+    margin-top:2px;
+    border:1.5px solid var(--ink);
+    cursor:pointer;
+    position:relative;
+    background:var(--card);
+  }
+  .box.checked{ background: var(--ledger); border-color:var(--ledger); }
+  .box.checked::after{
+    content:"";
+    position:absolute; left:4px; top:0px;
+    width:5px; height:9px;
+    border:solid #fff;
+    border-width:0 2px 2px 0;
+    transform:rotate(40deg);
+  }
+  .item-text{ font-size:14.5px; line-height:1.5; }
+  .item-text b{ font-weight:600; }
+  .item-text .note{
+    display:block;
+    font-size:12.5px;
+    color: var(--ink-soft);
+    margin-top:2px;
+  }
+  li.checked .item-text{ color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(85,98,90,.5); }
+
+  .formula{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    background: rgba(47,93,71,.08);
+    border-left:2px solid var(--ledger);
+    padding:8px 12px;
+    margin:14px 0 22px 0;
+    color: var(--ledger-deep);
+  }
+
+  footer.stampfoot{
+    margin-top:40px;
+    padding-top:18px;
+    border-top:1px dashed var(--paper-line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .seal{
+    width:78px; height:78px;
+    border-radius:50%;
+    border:2.5px solid var(--stamp);
+    color:var(--stamp);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.06em;
+    transform:rotate(-8deg);
+    opacity:.35;
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .seal.on{ opacity:1; transform:rotate(-8deg) scale(1.03); }
+  .foot-note{ font-size:12px; color:var(--ink-soft); max-width:400px; }
+
+  @media (max-width: 880px){
+    .wrap{ flex-direction:column; }
+    .rail{ width:100%; height:auto; position:relative; padding:20px 0; }
+    main{ padding:28px 20px 60px 20px; }
+    .top-block{ flex-direction:column; align-items:flex-start; gap:14px; }
+    .progress-badge{ text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <nav class="rail">
+    <div class="rail-head">
+      <div class="eyebrow">Closing Binder</div>
+      <h1>Month-End Close Checklist</h1>
+    </div>
+    <button class="tab active" data-panel="preclose"><span class="idx">00</span>Pre-Close Preparation<span class="count">0/10</span><span class="stamp-ok">✓ closed</span></button>
+    <button class="tab" data-panel="income"><span class="idx">01</span>Income Statement<span class="count">0/9</span><span class="stamp-ok">✓ closed</span></button>
+    <button class="tab" data-panel="balance"><span class="idx">02</span>Balance Sheet<span class="count">0/9</span><span class="stamp-ok">✓ closed</span></button>
+    <button class="tab" data-panel="cashflow"><span class="idx">03</span>Cash Flow Statement<span class="count">0/9</span><span class="stamp-ok">✓ closed</span></button>
+    <button class="tab" data-panel="fundflow"><span class="idx">04</span>Fund Flow Statement<span class="count">0/7</span><span class="stamp-ok">✓ closed</span></button>
+    <button class="tab" data-panel="review"><span class="idx">05</span>Final Review &amp; Sign-off<span class="count">0/7</span><span class="stamp-ok">✓ closed</span></button>
+  </nav>
+
+  <main>
+
+    <div class="top-block">
+      <div>
+        <div class="eyebrow">CFO Reference — Financial Close Cycle</div>
+        <h2>What to verify before you close the books</h2>
+        <p>Six tabs, one binder. Work left to right — pre-close hygiene first, then each statement, then sign-off. Tick items as your team clears them.</p>
+      </div>
+      <div class="progress-badge">
+        <div class="big" id="overallPct">0%</div>
+        <div class="lbl">Overall Closed</div>
+      </div>
+    </div>
+
+    <!-- PRE-CLOSE -->
+    <section class="panel active" id="preclose">
+      <div class="group">
+        <h3>Pre-Close Preparation <span class="tag">Do first</span></h3>
+        <p class="sub">The groundwork that every statement depends on. Nothing downstream is reliable until this tab is clean.</p>
+        <ul class="check">
+          <li><span class="box"></span><span class="item-text"><b>Sub-ledgers closed</b> — AR, AP, payroll, inventory, and fixed asset registers locked for the period.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Cut-off applied</b> — revenue and expenses recognised in the correct period; late invoices routed to the right month.<span class="note">Check goods-in-transit and services rendered but not yet billed.</span></span></li>
+          <li><span class="box"></span><span class="item-text"><b>Bank reconciliations</b> completed for every account, with reconciling items explained.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Intercompany balances</b> reconciled and eliminated where required.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Fixed asset roll-forward</b> — additions, disposals, transfers, and the period's depreciation run posted.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Accruals &amp; prepayments schedule</b> updated — unbilled expenses accrued, prepaid amounts amortised.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Provisions reviewed</b> — doubtful debts, warranty, leave encashment, tax provisions re-assessed.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Payroll accrual</b> booked for any unpaid period-end wages, bonuses, or statutory dues.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>FX revaluation</b> run on foreign-currency monetary balances, if applicable.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Trial balance scan</b> — unusual balances, negative accounts, or unposted journals flagged before moving on.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- INCOME STATEMENT -->
+    <section class="panel" id="income">
+      <div class="group">
+        <h3>Income Statement <span class="tag">P&amp;L</span></h3>
+        <p class="sub">Confirms the period's performance is complete, correctly classified, and comparable.</p>
+        <div class="formula">Revenue − COGS = Gross Profit  →  Gross Profit − Operating Expenses = Operating Profit  →  − Tax &amp; Other = Net Profit</div>
+        <ul class="check">
+          <li><span class="box"></span><span class="item-text"><b>Revenue recognition</b> checked against the applicable standard (e.g. Ind AS 115 / ASC 606) — no premature or deferred booking.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Revenue matched to COGS</b> for the same transactions and period.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Expense classification</b> reviewed — COGS vs. operating expense vs. below-the-line items correctly split.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>One-off / non-recurring items</b> identified and disclosed separately from core operations.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Employee cost</b> reconciled to the payroll register for the period.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Depreciation &amp; amortisation</b> posted per the fixed asset and intangible schedules.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Budget vs. actual vs. prior period</b> variance analysis completed with explanations for material swings.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Margin checks</b> — gross margin and operating margin compared to trend; outliers investigated.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Tax expense</b> — current and deferred tax charge computed and tied to the tax working.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- BALANCE SHEET -->
+    <section class="panel" id="balance">
+      <div class="group">
+        <h3>Balance Sheet <span class="tag">Position</span></h3>
+        <p class="sub">Confirms every asset, liability, and equity balance is real, complete, and correctly valued as of the close date.</p>
+        <div class="formula">Assets = Liabilities + Equity  →  every closing balance must tie to a sub-ledger, schedule, or third-party confirmation</div>
+        <ul class="check">
+          <li><span class="box"></span><span class="item-text"><b>Sub-ledger to GL tie-out</b> — AR, AP, and inventory sub-ledgers agree to the general ledger control accounts.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Fixed assets &amp; investments</b> physically verified or confirmed, with impairment considered.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Liability completeness</b> — all known accrued liabilities and provisions are booked, none omitted.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Loan/borrowing schedule</b> reconciled to lender statements, including interest accrued.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Equity roll-forward</b> — share capital, reserves, and retained earnings movements explained.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Related-party balances</b> confirmed and disclosures prepared.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Deferred tax asset/liability</b> recomputed for the period's timing differences.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Contingent liabilities</b> — legal, guarantee, or claims exposure reviewed for disclosure.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Inventory valuation</b> agreed to the physical count and costing method applied consistently.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CASH FLOW -->
+    <section class="panel" id="cashflow">
+      <div class="group">
+        <h3>Cash Flow Statement <span class="tag">Liquidity</span></h3>
+        <p class="sub">Confirms the movement of cash is fully explained and correctly split across the three activities.</p>
+        <div class="formula">Operating + Investing + Financing Cash Flow = Net Change in Cash  →  must tie to the bank reconciliation</div>
+        <ul class="check">
+          <li><span class="box"></span><span class="item-text"><b>Net profit reconciled to operating cash flow</b> using the indirect method starting point.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Non-cash items added back</b> — depreciation, amortisation, provisions, unrealised FX gains/losses.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Working capital changes</b> computed — movement in receivables, payables, and inventory.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Classification check</b> — each line correctly sits under operating, investing, or financing activity.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Capex &amp; investment flows</b> verified against the fixed asset and investment schedules.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Financing activity</b> — loan drawdowns/repayments, equity issuance, dividend payouts all captured.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Closing cash &amp; equivalents</b> agree exactly to the reconciled bank balances.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Free cash flow</b> computed (operating cash flow less capex) for management reporting.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Restricted cash</b>, if any, identified and separated from free cash.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FUND FLOW -->
+    <section class="panel" id="fundflow">
+      <div class="group">
+        <h3>Fund Flow Statement <span class="tag">Working Capital</span></h3>
+        <p class="sub">Confirms long-term sources and applications of funds are identified — distinct from the short-term cash movement above.</p>
+        <div class="formula">Sources of Funds − Application of Funds = Net Change in Working Capital</div>
+        <ul class="check">
+          <li><span class="box"></span><span class="item-text"><b>Two balance sheets compared</b> — opening and closing period, to isolate movement in each account.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Sources of funds</b> identified — long-term borrowings raised, share capital issued, profit from operations.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Application of funds</b> identified — fixed asset purchases, long-term debt repayment, dividend paid.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Schedule of changes in working capital</b> prepared, separating current assets and current liabilities movement.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Non-current item movement</b> reconciled — fixed assets, long-term investments, long-term liabilities.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Fund vs. cash distinction</b> maintained — this statement is on a working-capital basis, not a cash basis.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Long-term fund utilisation</b> highlighted for management — capex funding source, debt repayment capacity.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FINAL REVIEW -->
+    <section class="panel" id="review">
+      <div class="group">
+        <h3>Final Review &amp; Sign-off <span class="tag">Last mile</span></h3>
+        <p class="sub">The cross-statement checks and approvals that turn four schedules into a reportable close.</p>
+        <ul class="check">
+          <li><span class="box"></span><span class="item-text"><b>Cross-tie check</b> — net profit, closing cash, and equity movement agree across all four statements.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Management flux analysis</b> — MoM and YoY commentary drafted for material line items.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Statutory &amp; regulatory check</b> — tax provisions, compliance filings, and disclosures reviewed.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Notes to accounts</b> drafted for significant policies, estimates, and disclosures.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Audit trail</b> — supporting schedules and journal approvals filed and referenced.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Sign-off matrix</b> completed — preparer, controller, and CFO approval recorded.</span></li>
+          <li><span class="box"></span><span class="item-text"><b>Reporting pack</b> assembled for board / management with the four statements and commentary.</span></li>
+        </ul>
+      </div>
+
+      <footer class="stampfoot">
+        <div class="foot-note">When every tab on the rail carries a "closed" stamp, the binder is ready for board circulation.</div>
+        <div class="seal" id="finalSeal">BOOKS<br>CLOSED</div>
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.panel).classList.add('active');
+    });
+  });
+
+  function updateAll(){
+    let totalBoxes = 0, totalChecked = 0;
+    panels.forEach(panel => {
+      const boxes = panel.querySelectorAll('.box');
+      const checked = panel.querySelectorAll('.box.checked');
+      totalBoxes += boxes.length;
+      totalChecked += checked.length;
+      const tab = document.querySelector(`.tab[data-panel="${panel.id}"]`);
+      const countEl = tab.querySelector('.count');
+      countEl.textContent = `${checked.length}/${boxes.length}`;
+      tab.classList.toggle('done', boxes.length > 0 && checked.length === boxes.length);
+    });
+    const pct = totalBoxes ? Math.round((totalChecked/totalBoxes)*100) : 0;
+    document.getElementById('overallPct').textContent = pct + '%';
+    document.getElementById('finalSeal').classList.toggle('on', pct === 100);
+  }
+
+  document.querySelectorAll('.box').forEach(box => {
+    box.addEventListener('click', () => {
+      box.classList.toggle('checked');
+      box.closest('li').classList.toggle('checked');
+      updateAll();
+    });
+  });
+
+  updateAll();
+</script>
+
+</body>
+</html>
